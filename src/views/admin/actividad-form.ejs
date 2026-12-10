@@ -99,6 +99,20 @@
                         <p class="form-hint">La cartelera calcula los cupos disponibles descontando las inscripciones confirmadas. No se puede reducir la capacidad por debajo de las reservas existentes.</p>
                     </div>
 
+                    <fieldset class="md:col-span-2 rounded-2xl border border-black/10 bg-muni-soft/40 p-5">
+                        <legend class="px-1 text-sm font-semibold text-muni-ink">Cuota de inscripción (Webpay Plus)</legend>
+                        <p class="mt-1 text-xs leading-5 text-muni-muted">Activa esta opción solo si la actividad tiene una cuota pagable en línea. Si modificas el monto después de tener inscritos, se respeta el precio pagado por quienes ya se inscribieron y el nuevo valor aplica solo a futuras inscripciones.</p>
+                        <div class="mt-4 flex items-center gap-3">
+                            <input id="requierePago" name="requierePago" type="checkbox" value="true" class="h-5 w-5 rounded border-black/30 accent-muni-red-dark" <%= activity.requiere_pago ? "checked" : "" %>>
+                            <label for="requierePago" class="text-sm font-medium text-muni-ink">Esta actividad requiere pago mediante Webpay Plus</label>
+                        </div>
+                        <div id="bloqueMontoCuota" class="mt-4 max-w-sm <%= activity.requiere_pago ? '' : 'hidden' %>">
+                            <label for="montoCuota" class="form-label">Monto de la cuota (CLP)</label>
+                            <input id="montoCuota" name="montoCuota" class="form-control tabular-nums" type="number" inputmode="numeric" min="50" max="10000000" step="1" value="<%= activity.monto_cuota && Number(activity.monto_cuota) > 0 ? activity.monto_cuota : '' %>" placeholder="Ej.: 5000" aria-describedby="montoCuota-help" <%= activity.requiere_pago ? "required" : "disabled" %>>
+                            <p id="montoCuota-help" class="form-hint">Ingresa un monto entero en pesos chilenos (mínimo $50 CLP, sin puntos ni decimales).</p>
+                        </div>
+                    </fieldset>
+
                     <div>
 
                         <label for="imagenArchivo" class="form-label">Subir imagen de la actividad</label>
@@ -123,6 +137,7 @@
             </form>
         </div>
     </main>
+    <script defer src="/formularios.js?v=1"></script>
     <%- include('../partials/footer') %>
 </body>
 </html>

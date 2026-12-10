@@ -8,6 +8,8 @@ import { fileURLToPath } from "url";
 import indexRoutes from "./routes/index.js";
 import { csrfTokenPara } from "./middleware/organizador.js";
 import { iniciarTrabajadorNotificaciones } from "./services/notificaciones.js";
+import { crearAlmacenSesiones } from "./services/session-store.js";
+import { describirTipoPago, formatearMontoCLP } from "./services/webpay.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -23,6 +25,36 @@ if (typeof process.loadEnvFile === "function") {
 }
 
 const app = express();
+app.disable("x-powered-by");
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+}
+
+app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    res.setHeader(
+        "Content-Security-Policy",
+        [
+            "default-src 'self'",
+            "script-src 'self' https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
+            "font-src 'self' https://fonts.gstatic.com data:",
+            "img-src 'self' https: data: blob:",
+            "connect-src 'self' https://*.tile.openstreetmap.org",
+            "form-action 'self' https://webpay3g.transbank.cl https://webpay3gint.transbank.cl",
+            "frame-ancestors 'none'",
+            "base-uri 'self'",
+            "object-src 'none'"
+        ].join("; ")
+    );
+    if (process.env.NODE_ENV === "production") {
+        res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    }
+    next();
+});
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -51,10 +83,21 @@ if (!sessionSecret) {
     throw new Error("Define SESSION_SECRET antes de iniciar Muni Sport en producción.");
 }
 
+const supabaseService = supabaseUrl && supabaseServiceRoleKey
+    ? createClient(supabaseUrl, supabaseServiceRoleKey, {
+        auth: {
+            autoRefreshToken: false,
+            persistSession: false,
+            detectSessionInUrl: false
+        }
+    })
+    : null;
+
 app.use(express.urlencoded({ extended: false, limit: "16kb" }));
 app.use(session({
     name: "munisport.sid",
     secret: sessionSecret,
+    store: crearAlmacenSesiones({ supabase: supabaseService }),
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -77,20 +120,12 @@ if (supabaseUrl && supabaseKey) {
     console.warn("Supabase no está configurado. Completa SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY en .env.");
 }
 
-const supabaseService = supabaseUrl && supabaseServiceRoleKey
-    ? createClient(supabaseUrl, supabaseServiceRoleKey, {
-        auth: {
-            autoRefreshToken: false,
-            persistSession: false,
-            detectSessionInUrl: false
-        }
-    })
-    : null;
-
 app.locals.supabaseConfig = supabaseUrl && supabaseKey
     ? { url: supabaseUrl, key: supabaseKey }
     : null;
 app.locals.publicUrl = publicUrl;
+app.locals.formatearMontoCLP = formatearMontoCLP;
+app.locals.describirTipoPago = describirTipoPago;
 
 app.set("view engine", "ejs");
 app.set("views", join(__dirname, "views"));
@@ -151,10 +186,22 @@ app.use((req, res) => {
 app.use((error, req, res, next) => {
     console.error("Error atendiendo la solicitud:", error.message || error);
     if (res.headersSent) return next(error);
-    res.status(500).render("error.ejs", {
-        title: "No se pudo completar la solicitud - Muni Sport",
-        status: 500,
-        message: "Ocurrió un problema al cargar esta página. Inténtalo nuevamente en unos minutos."
+    res.locals.isOrganizer ??= false;
+    res.locals.isResident ??= false;
+    res.locals.residentProfile ??= null;
+    res.locals.organizerProfile ??= null;
+    res.locals.organizerEmail ??= "";
+    res.locals.csrfToken ??= null;
+    const esPayloadGrande = error?.status === 413 || error?.type === "entity.too.large";
+    const status = esPayloadGrande ? 413 : 500;
+    res.status(status).render("error.ejs", {
+        title: esPayloadGrande
+            ? "Solicitud demasiado grande - Muni Sport"
+            : "No se pudo completar la solicitud - Muni Sport",
+        status,
+        message: esPayloadGrande
+            ? "Los datos enviados superan el tamaño permitido. Revisa el formulario e inténtalo nuevamente."
+            : "Ocurrió un problema al cargar esta página. Inténtalo nuevamente en unos minutos."
     });
 });
 

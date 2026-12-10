@@ -380,7 +380,15 @@ export function generarCodigoVerificacion() {
 //Crea la verificacion por correo de 4 digitos previo a completar el registro
 export function crearDesafioVerificacionCorreo(
     datos,
-    { codigo = generarCodigoVerificacion(), ahora = Date.now(), ttlMs = 10 * 60 * 1000 } = {}
+    {
+        codigo = generarCodigoVerificacion(),
+        ahora = Date.now(),
+        ttlMs = 10 * 60 * 1000,
+        intentos = 0,
+        maxIntentos = 5,
+        reenvios = 0,
+        maxReenvios = 3
+    } = {}
 ) {
     const codigoNormalizado = String(codigo).trim();
     if (!/^\d{4}$/.test(codigoNormalizado)) {
@@ -393,10 +401,60 @@ export function crearDesafioVerificacionCorreo(
         datos: { ...datos },
         createdAt: ahora,
         expiresAt: ahora + ttlMs,
-        intentos: 0,
-        maxIntentos: 5,
+        intentos,
+        maxIntentos,
+        reenvios,
+        maxReenvios,
         verificado: false
     };
+}
+
+//Reenvia el desafio preservando el contador de intentos y aplicando limite de reenvios
+export function reenviarDesafioVerificacionCorreo(
+    desafioActual,
+    { codigo = generarCodigoVerificacion(), ahora = Date.now(), ttlMs = 10 * 60 * 1000 } = {}
+) {
+    if (!desafioActual?.datos?.email) {
+        return {
+            ok: false,
+            motivo: "sin_desafio",
+            error: "No hay una verificación pendiente. Completa tus datos nuevamente."
+        };
+    }
+
+    const intentos = desafioActual.intentos || 0;
+    const maxIntentos = desafioActual.maxIntentos || 5;
+    if (intentos >= maxIntentos) {
+        return {
+            ok: false,
+            bloqueado: true,
+            motivo: "bloqueado",
+            error: "Superaste el número máximo de intentos. Espera unos minutos antes de volver a intentarlo."
+        };
+    }
+
+    const reenvios = desafioActual.reenvios || 0;
+    const maxReenvios = desafioActual.maxReenvios || 3;
+    if (reenvios >= maxReenvios) {
+        return {
+            ok: false,
+            limiteReenvios: true,
+            motivo: "limite_reenvios",
+            error: "Alcanzaste el máximo de reenvíos permitidos para este registro. Espera unos minutos antes de volver a intentarlo."
+        };
+    }
+
+    const desafio = crearDesafioVerificacionCorreo(desafioActual.datos, {
+        codigo,
+        ahora,
+        ttlMs,
+        intentos,
+        maxIntentos,
+        reenvios: reenvios + 1,
+        maxReenvios
+    });
+
+    return { ok: true, desafio };
 }
 
 //Verifica el codigo de 4 digitos ingresado por el vecino
@@ -420,7 +478,7 @@ export function verificarCodigoCorreo(desafio, codigoIngresado, { ahora = Date.n
         return {
             valido: false,
             bloqueado: true,
-            error: "Superaste el número máximo de intentos. Solicita un nuevo código de 4 dígitos."
+            error: "Superaste el número máximo de intentos. Espera unos minutos antes de volver a intentarlo."
         };
     }
 
@@ -582,7 +640,7 @@ export async function verificarDisponibilidadVecino(req, { email, rut }) {
     let correoRegistrado = correoLimpio ? correosRegistradosEnMemoria.has(correoLimpio) : false;
     let rutRegistrado = rutLimpio ? rutsRegistradosEnMemoria.has(rutLimpio) : false;
 
-    const cliente = crearClienteVecinal(req);
+    const cliente = req?.supabaseService || null;
     if (cliente && (!correoRegistrado || !rutRegistrado)) {
         try {
             const { data, error } = await cliente.rpc("verificar_disponibilidad_vecino", {
@@ -791,24 +849,9 @@ export async function registrarVecino(
         registrarIdentidadVecinoEnMemoria({ email, rut });
     }
 
-    if (data.session && data.user && rut && primerNombre && apellidoPaterno && apellidoMaterno && telefono) {
+    if (req?.supabaseService && data.user && rut && primerNombre && apellidoPaterno && apellidoMaterno && telefono) {
         try {
-            const clienteAutenticado = createClient(
-                req.app.locals.supabaseConfig.url,
-                req.app.locals.supabaseConfig.key,
-                {
-                    auth: {
-                        autoRefreshToken: false,
-                        persistSession: false,
-                        detectSessionInUrl: false
-                    }
-                }
-            );
-            await clienteAutenticado.auth.setSession({
-                access_token: data.session.access_token,
-                refresh_token: data.session.refresh_token
-            });
-            await clienteAutenticado.from("vecinos").upsert(
+            await req.supabaseService.from("vecinos").upsert(
                 {
                     user_id: data.user.id,
                     rut,

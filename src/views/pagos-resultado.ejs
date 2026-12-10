@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <%- include('partials/head') %>
+    <title><%= title %></title>
+</head>
+<body class="min-h-screen bg-white font-sans text-muni-ink antialiased">
+    <%- include('partials/navigation') %>
+
+    <%
+        const mensajes = {
+            aprobado: {
+                etiqueta: "Pago aprobado",
+                titulo: "Tu inscripción quedó confirmada.",
+                descripcion: "Recibimos el pago de tu cuota mediante Webpay Plus y tu cupo ya está reservado.",
+                claseBorde: "border-emerald-300 bg-emerald-50 text-emerald-950"
+            },
+            rechazado: {
+                etiqueta: "Pago rechazado",
+                titulo: "No se pudo completar el cobro.",
+                descripcion: "Tu banco o medio de pago rechazó la transacción. No se realizó ningún cargo y el cupo reservado fue liberado.",
+                claseBorde: "border-red-200 bg-red-50 text-red-900"
+            },
+            anulado: {
+                etiqueta: "Pago anulado",
+                titulo: "Anulaste el pago en Webpay.",
+                descripcion: "No se realizó ningún cobro y el cupo reservado temporalmente fue liberado.",
+                claseBorde: "border-sky-200 bg-sky-50 text-sky-950"
+            },
+            expirado: {
+                etiqueta: "Sesión expirada",
+                titulo: "Se agotó el tiempo para pagar.",
+                descripcion: "La sesión de Webpay expiró antes de completar el pago. El cupo fue liberado y puedes intentarlo nuevamente si aún hay disponibilidad.",
+                claseBorde: "border-amber-300 bg-amber-50 text-amber-950"
+            },
+            reembolsado: {
+                etiqueta: "Pago reembolsado",
+                titulo: "Esta transacción fue reembolsada.",
+                descripcion: "La inscripción asociada fue cancelada y el reembolso fue solicitado a Transbank.",
+                claseBorde: "border-sky-200 bg-sky-50 text-sky-950"
+            },
+            sin_cupos_tardio: {
+                etiqueta: "Revisión requerida",
+                titulo: "Pago recibido fuera de plazo.",
+                descripcion: "El pago fue confirmado después de que expirara la reserva temporal y ya no quedaban cupos. Contacta a coordinación con tu orden de compra para gestionar la devolución.",
+                claseBorde: "border-amber-300 bg-amber-50 text-amber-950"
+            },
+            en_proceso: {
+                etiqueta: "Pago en proceso",
+                titulo: "Estamos verificando tu pago.",
+                descripcion: "Tu transacción está siendo confirmada con Webpay Plus. Recarga esta página en unos segundos o revisa tus inscripciones.",
+                claseBorde: "border-sky-200 bg-sky-50 text-sky-950"
+            },
+            invalido: {
+                etiqueta: "Transacción no válida",
+                titulo: "No encontramos este comprobante.",
+                descripcion: "El enlace de retorno o número de orden no corresponde a un pago registrado.",
+                claseBorde: "border-red-200 bg-red-50 text-red-900"
+            },
+            error: {
+                etiqueta: "Error al procesar",
+                titulo: "No pudimos verificar el resultado del pago.",
+                descripcion: "Ocurrió un inconveniente temporal al comunicarnos con Webpay Plus. Revisa tus inscripciones en unos minutos.",
+                claseBorde: "border-red-200 bg-red-50 text-red-900"
+            }
+        };
+        const info = mensajes[estadoResultado] || mensajes.error;
+    %>
+
+    <main id="contenido-principal" class="flex flex-1 items-center px-4 py-14 md:px-7 md:py-20">
+        <section class="mx-auto w-full max-w-[760px]" aria-labelledby="pago-resultado-heading">
+            <nav class="mb-7 flex items-center gap-2 text-xs font-medium text-muni-muted" aria-label="Ruta de navegación">
+                <a href="/event" class="hover:text-muni-red-dark">Cartelera</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page" class="text-muni-ink">Comprobante Webpay</span>
+            </nav>
+
+            <div class="border-y border-black/15 py-9 sm:py-12">
+                <span class="inline-flex rounded-full border px-3 py-1 text-xs font-semibold <%= info.claseBorde %>"><%= info.etiqueta %></span>
+                <h1 id="pago-resultado-heading" class="mt-4 text-3xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-5xl"><%= info.titulo %></h1>
+                <p class="mt-4 max-w-2xl text-base leading-7 text-muni-muted"><%= info.descripcion %></p>
+
+                <% if (estadoResultado === "aprobado" && correoEstado) { %>
+                    <% if (correoEstado === "enviado") { %>
+                        <p class="mt-5 border-y border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-950" role="status">Enviamos el comprobante y la confirmación de tu inscripción a tu correo electrónico.</p>
+                    <% } else { %>
+                        <p class="mt-5 border-y border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950" role="status">Tu cupo está confirmado, pero no pudimos enviar el correo de respaldo. Guarda esta orden de compra como comprobante.</p>
+                    <% } %>
+                <% } %>
+
+                <% if (pago) { %>
+                    <dl class="mt-8 grid gap-4 border-t border-black/10 pt-6 text-sm sm:grid-cols-2">
+                        <% if (actividad) { %>
+                            <div class="sm:col-span-2">
+                                <dt class="font-semibold text-muni-ink">Actividad</dt>
+                                <dd class="mt-1 text-muni-muted"><%= actividad.nombre %> — <%= actividad.lugar %></dd>
+                            </div>
+                        <% } %>
+                        <div>
+                            <dt class="font-semibold text-muni-ink">Orden de compra</dt>
+                            <dd class="mt-1 font-mono text-muni-muted"><%= pago.buy_order %></dd>
+                        </div>
+                        <div>
+                            <dt class="font-semibold text-muni-ink">Monto</dt>
+                            <dd class="mt-1 font-semibold tabular-nums text-muni-ink"><%= formatearMontoCLP(pago.monto) %></dd>
+                        </div>
+                        <% if (pago.authorization_code) { %>
+                            <div>
+                                <dt class="font-semibold text-muni-ink">Código de autorización</dt>
+                                <dd class="mt-1 font-mono text-muni-muted"><%= pago.authorization_code %></dd>
+                            </div>
+                        <% } %>
+                        <% if (pago.payment_type_code) { %>
+                            <div>
+                                <dt class="font-semibold text-muni-ink">Medio de pago</dt>
+                                <dd class="mt-1 text-muni-muted"><%= describirTipoPago(pago.payment_type_code) %><% if (pago.installments_number && pago.installments_number > 0) { %> (<%= pago.installments_number %> cuotas)<% } %></dd>
+                            </div>
+                        <% } %>
+                        <% if (pago.card_last4) { %>
+                            <div>
+                                <dt class="font-semibold text-muni-ink">Tarjeta</dt>
+                                <dd class="mt-1 font-mono text-muni-muted">**** **** **** <%= pago.card_last4 %></dd>
+                            </div>
+                        <% } %>
+                        <% if (pago.transaction_date) { %>
+                            <div>
+                                <dt class="font-semibold text-muni-ink">Fecha de transacción</dt>
+                                <dd class="mt-1 text-muni-muted"><%= new Intl.DateTimeFormat("es-CL", { dateStyle: "long", timeStyle: "short", timeZone: "America/Santiago" }).format(new Date(pago.transaction_date)) %></dd>
+                            </div>
+                        <% } %>
+                    </dl>
+                <% } %>
+
+                <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                    <% if (estadoResultado === "aprobado") { %>
+                        <a href="/inscripciones" class="inline-flex min-h-12 items-center justify-center rounded-full bg-muni-red-dark px-6 text-sm font-semibold text-white transition-colors hover:bg-red-800">Ver mis inscripciones</a>
+                    <% } else if (actividad) { %>
+                        <a href="/inscripciones/<%= actividad.id %>" class="inline-flex min-h-12 items-center justify-center rounded-full bg-muni-red-dark px-6 text-sm font-semibold text-white transition-colors hover:bg-red-800">Volver a la actividad</a>
+                    <% } %>
+                    <a href="/event" class="inline-flex min-h-12 items-center justify-center rounded-full border border-black/20 px-6 text-sm font-semibold text-muni-ink transition-colors hover:border-muni-red hover:text-muni-red-dark">Ir a la cartelera</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <%- include('partials/footer') %>
+</body>
+</html>

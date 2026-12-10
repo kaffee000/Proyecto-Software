@@ -45,6 +45,16 @@
                             <dt class="font-semibold text-muni-ink">Disponibilidad</dt>
                             <dd class="mt-1 text-muni-muted"><%= cuposDisponibles === 1 ? "1 cupo disponible" : `${cuposDisponibles} cupos disponibles` %></dd>
                         </div>
+                        <div>
+                            <dt class="font-semibold text-muni-ink">Valor de inscripción</dt>
+                            <dd class="mt-1 text-muni-muted">
+                                <% if (actividad.requiere_pago && Number(actividad.monto_cuota) > 0) { %>
+                                    <span class="font-semibold text-muni-ink tabular-nums"><%= formatearMontoCLP(actividad.monto_cuota) %></span> (Webpay Plus)
+                                <% } else { %>
+                                    Actividad gratuita
+                                <% } %>
+                            </dd>
+                        </div>
                     </dl>
                     <% if (actividad.latitud !== null && actividad.latitud !== undefined && actividad.longitud !== null && actividad.longitud !== undefined) { %>
                         <section class="mt-7 border-t border-black/10 pt-6" aria-labelledby="activity-detail-map-heading">
@@ -56,13 +66,53 @@
                     <% } %>
                 </div>
 
-                <aside class="flex flex-col justify-center border-t border-black/10 pt-6 sm:border-l sm:border-t-0 sm:pl-7 sm:pt-0">
+                <aside class="flex flex-col justify-start border-t border-black/10 pt-6 sm:sticky sm:top-28 sm:self-start sm:border-l sm:border-t-0 sm:pl-7 sm:pt-0">
                     <% if (inscripcion) { %>
                         <p class="text-lg font-semibold">Ya estás inscrito.</p>
-                        <p class="mt-2 text-sm leading-6 text-muni-muted">Tu cupo está reservado para esta actividad. Si no podrás asistir, puedes liberar tu cupo.</p>
-                        <form action="/inscripciones/<%= actividad.id %>/cancelar" method="post" class="mt-6">
+                        <p class="mt-2 text-sm leading-6 text-muni-muted">
+                            <% if (pagoConfirmado) { %>
+                                <% if (puedeReembolsar) { %>
+                                    Tu cupo está reservado y tu cuota fue pagada. Puedes cancelar con reembolso automático en Webpay hasta <%= horasLimiteReembolso %> horas antes del inicio de la actividad.
+                                <% } else { %>
+                                    Tu cupo está reservado y tu cuota fue pagada. Los reembolsos solo están disponibles hasta <%= horasLimiteReembolso %> horas antes del inicio de la actividad.
+                                <% } %>
+                            <% } else { %>
+                                Tu cupo está reservado para esta actividad. Si no podrás asistir, puedes liberar tu cupo.
+                            <% } %>
+                        </p>
+                        <% if (pagoConfirmado) { %>
+                            <dl class="mt-4 space-y-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-950">
+                                <div class="flex justify-between gap-2">
+                                    <dt class="font-medium text-emerald-900">Monto pagado</dt>
+                                    <dd class="font-semibold tabular-nums"><%= formatearMontoCLP(pagoConfirmado.monto) %></dd>
+                                </div>
+                                <div class="flex justify-between gap-2">
+                                    <dt class="font-medium text-emerald-900">Orden</dt>
+                                    <dd class="font-mono"><%= pagoConfirmado.buy_order %></dd>
+                                </div>
+                                <% if (pagoConfirmado.authorization_code) { %>
+                                    <div class="flex justify-between gap-2">
+                                        <dt class="font-medium text-emerald-900">Autorización</dt>
+                                        <dd class="font-mono"><%= pagoConfirmado.authorization_code %></dd>
+                                    </div>
+                                <% } %>
+                            </dl>
+                        <% } %>
+                        <% if (!pagoConfirmado || puedeReembolsar) { %>
+                            <form action="/inscripciones/<%= actividad.id %>/cancelar" method="post" class="mt-6" data-single-submit>
+                                <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+                                <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-black/20 px-6 text-sm font-semibold text-muni-ink transition-colors hover:border-muni-red hover:bg-red-50 hover:text-muni-red-dark disabled:opacity-50"><%= pagoConfirmado ? "Cancelar y reembolsar" : "Cancelar inscripción" %></button>
+                            </form>
+                        <% } else { %>
+                            <p class="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs leading-5 text-amber-950">El plazo de reembolso (<%= horasLimiteReembolso %> horas antes del evento) ya cerró.</p>
+                        <% } %>
+                    <% } else if (typeof pagoPendiente !== "undefined" && pagoPendiente) { %>
+                        <p class="text-lg font-semibold">Pago en curso</p>
+                        <p class="mt-2 text-2xl font-semibold tracking-[-0.03em] text-muni-ink tabular-nums"><%= formatearMontoCLP(pagoPendiente.monto) %></p>
+                        <p class="mt-2 text-sm leading-6 text-muni-muted">Tienes un intento de pago activo (<span class="font-mono text-xs text-muni-ink"><%= pagoPendiente.buy_order %></span>). Si cerraste Webpay antes de terminar, puedes liberarlo ahora para reintentar sin esperar 10 minutos.</p>
+                        <form action="/pagos/webpay/cancelar-intento/<%= actividad.id %>" method="post" class="mt-6" data-single-submit>
                             <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-                            <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-black/20 px-6 text-sm font-semibold text-muni-ink transition-colors hover:border-muni-red hover:bg-red-50 hover:text-muni-red-dark">Cancelar inscripción</button>
+                            <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-black/20 px-6 text-sm font-semibold text-muni-ink transition-colors hover:border-muni-red hover:bg-red-50 hover:text-muni-red-dark disabled:opacity-50">Cancelar intento y reintentar</button>
                         </form>
                     <% } else if (actividad.estado !== "activo") { %>
                         <p class="text-lg font-semibold">Inscripción cerrada</p>
@@ -70,12 +120,20 @@
                     <% } else if (cuposDisponibles <= 0) { %>
                         <p class="text-lg font-semibold">No quedan cupos</p>
                         <p class="mt-2 text-sm leading-6 text-muni-muted">La capacidad de esta actividad ya está completa.</p>
+                    <% } else if (actividad.requiere_pago && Number(actividad.monto_cuota) > 0) { %>
+                        <p class="text-lg font-semibold">Pago de cuota</p>
+                        <p class="mt-2 text-2xl font-semibold tracking-[-0.03em] text-muni-ink tabular-nums"><%= formatearMontoCLP(actividad.monto_cuota) %></p>
+                        <p class="mt-2 text-sm leading-6 text-muni-muted">Al continuar, reservaremos tu cupo por 10 minutos y te llevaremos a Webpay Plus para completar el pago de forma segura.</p>
+                        <form action="/pagos/webpay/iniciar/<%= actividad.id %>" method="post" class="mt-6" data-single-submit>
+                            <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+                            <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-muni-red-dark px-6 text-sm font-semibold text-white transition-colors hover:bg-red-800 disabled:opacity-50">Pagar con Webpay</button>
+                        </form>
                     <% } else { %>
                         <p class="text-lg font-semibold">Reserva tu cupo</p>
-                        <p class="mt-2 text-sm leading-6 text-muni-muted">La inscripción se confirma al enviar este formulario. No se solicitan datos de pago.</p>
-                        <form action="/inscripciones/<%= actividad.id %>" method="post" class="mt-6">
+                        <p class="mt-2 text-sm leading-6 text-muni-muted">La inscripción es gratuita y se confirma al enviar este formulario.</p>
+                        <form action="/inscripciones/<%= actividad.id %>" method="post" class="mt-6" data-single-submit>
                             <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-                            <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-muni-red-dark px-6 text-sm font-semibold text-white transition-colors hover:bg-red-800">Confirmar inscripción</button>
+                            <button type="submit" class="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-muni-red-dark px-6 text-sm font-semibold text-white transition-colors hover:bg-red-800 disabled:opacity-50">Confirmar inscripción</button>
                         </form>
                     <% } %>
                     <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -87,6 +145,7 @@
         </section>
     </main>
 
+    <script defer src="/formularios.js?v=1"></script>
     <%- include('partials/footer') %>
 </body>
 </html>

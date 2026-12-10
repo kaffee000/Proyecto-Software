@@ -60,7 +60,7 @@ test("el enlace de asistencia presenta la actividad y pide una respuesta", async
                         return {
                             data: {
                                 asistencia_estado: "pendiente",
-                                asistencia_token_expira_at: "2026-11-16T00:00:00.000Z",
+                                asistencia_token_expira_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
                                 actividades: actividad
                             },
                             error: null

@@ -1,12 +1,21 @@
 Antes de empezar
--tener instalado JAVA
--usuarios dentro de CSV deben de estar en la base de datos 
--proyecto debe de estar en ejecución 
--es necesario eliminar la librería de validaciones CSRF 
-	-Jmeter hace consultas directas en http, por lo que no genera toquen único de validación, bloqueando asi las ejecuciones 
--para pruebas relacionadas a inscripciones es necesario cambiar la ruta de donde este ubicado el CSV
-	-CSV Data Set Config
-	-Filename (aquí se debe de cambiar la ruta si corresponde)
+- Tener instalado JAVA y Apache JMeter.
+- El proyecto debe estar en ejecución y los usuarios de los CSV deben existir únicamente en una base de datos local o de pruebas (NUNCA usar cuentas de prueba en producción).
+- IMPORTANTE: NO desactives ni elimines la validación CSRF (`validarCsrf`) del servidor para ejecutar estas pruebas.
+- Cómo manejar `csrfToken` en JMeter:
+  1. Mantén un `HTTP Cookie Manager` activo en el Thread Group para conservar la cookie de sesión (`munisport.sid`).
+  2. Antes de cada `POST` (por ejemplo `/login` o `/register`), agrega un `HTTP Request` `GET` a la página del formulario (`/login`, `/register`, `/inscripciones/<id>`, etc.).
+  3. Agrega como hijo de ese `GET` un **Regular Expression Extractor** con:
+     - Name of created variable: `csrfToken`
+     - Regular Expression: `name="csrfToken"\s+value="([^"]+)"`
+     - Template: `$1$`
+     (También puedes usar un **CSS Selector Extractor** con el selector `input[name="csrfToken"]` y atributo `value`).
+  4. En la petición `POST`, envía el parámetro `csrfToken` con valor `${csrfToken}`.
+  5. Después de `POST /login`, la sesión y el token CSRF se regeneran: vuelve a extraer `csrfToken` desde una página autenticada (por ejemplo `GET /inscripciones/<id>`) antes de enviar los siguientes `POST`.
+- Ten en cuenta que `/login`, `/admin/login`, `/register` y `/password/recuperar` tienen límites de solicitudes por IP; ajusta la carga o distribuye las pruebas acorde a ese límite.
+- Para pruebas relacionadas a inscripciones es necesario cambiar la ruta donde está ubicado el CSV:
+  - `CSV Data Set Config`
+  - `Filename` (aquí se debe cambiar la ruta si corresponde)
 
 Pasos
 1. Abrir JMeter

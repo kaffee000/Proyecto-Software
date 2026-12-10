@@ -29,8 +29,8 @@ Los vecinos exploran la cartelera y se inscriben en actividades con cupos dispon
 - El catálogo consulta actividades desde Supabase; la conexión y los datos dependen de la configuración del proyecto.
 - El usuario eligió destacar la exploración de la cartelera como acción principal.
 - Las inscripciones vecinales están incluidas en el incremento: cada cuenta puede reservar una vez por actividad y la base de datos protege la capacidad frente a solicitudes simultáneas.
-- La inscripción usa la cuenta vecinal existente y no captura datos financieros ni depende de pasarelas de pago.
-- Los vecinos pueden solicitar por correo un enlace para recuperar su contraseña y reciben una confirmación por correo al reservar un cupo. No se envían recordatorios de actividad ni se procesan pagos.
+- Las actividades pueden ser gratuitas o tener una cuota opcional en CLP pagable en línea mediante **Transbank Webpay Plus** (con reserva temporal de 10 minutos, comprobante autenticado y reembolso automático al cancelar con al menos 48 horas de anticipación).
+- Los vecinos pueden solicitar por correo un enlace para recuperar su contraseña, reciben confirmación/comprobante por correo al reservar un cupo, avisos cuando se libera un cupo en actividades favoritas y un recordatorio 24 horas antes para confirmar asistencia o liberar el cupo.
 - Las actividades guardan coordenadas para mostrar sus recintos en un mapa demostrativo de Talca; los organizadores pueden ajustar el marcador al editar cada actividad.
 - La guía académica adjunta también pide documentación de arquitectura, criterios de aceptación y evidencia del trabajo en equipo.
 
@@ -42,7 +42,7 @@ Los vecinos exploran la cartelera y se inscriben en actividades con cupos dispon
 ## Evidence on Hand
 
 - Fotografías locales de actividades comunitarias en `src/public/images/`.
-- Escudo e identidad municipal en `src/public/images/muni.png` y `src/public/images/logo-muni.png`.
+- Escudo e identidad municipal en `src/public/images/muni.webp` y `src/public/images/logo-muni.webp`.
 - Guía de trabajo del curso recibida como PDF en la conversación.
 
 ## Product Principles

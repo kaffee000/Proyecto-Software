@@ -12,6 +12,7 @@
             const listaInicio = Array.isArray(actividades) ? actividades : [];
             const fechaActual = Date.now();
             const actividadDestacada = listaInicio.find((item) => item.estado === "activo" && new Date(item.fecha).getTime() >= fechaActual)
+                || listaInicio.find((item) => item.estado === "activo")
                 || null;
             const fechaDestacada = actividadDestacada ? new Date(actividadDestacada.fecha) : null;
             const fechaDestacadaValida = fechaDestacada && !Number.isNaN(fechaDestacada.getTime());
@@ -75,10 +76,15 @@
                                 <span><%= actividadDestacada.lugar || "Recinto por confirmar" %></span>
                             </p>
                         </div>
-                        <a href="#catalogo-actividades" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
-                            Ver en la cartelera
-                            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-                        </a>
+                        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+                            <a href="/inscripciones/<%= actividadDestacada.id %>" class="inline-flex items-center gap-2 text-sm font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+                                Ver actividad e inscribirme
+                                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                            </a>
+                            <span class="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-white">
+                                <%= actividadDestacada.requiere_pago && Number(actividadDestacada.monto_cuota) > 0 ? `Cuota ${formatearMontoCLP(actividadDestacada.monto_cuota)}` : "Gratuita" %>
+                            </span>
+                        </div>
                     </aside>
                 <% } else { %>
                     <aside class="relative z-20 mx-4 mb-4 rounded-2xl bg-[#8f2632] p-5 text-white sm:mx-6 sm:mb-6 sm:p-6 lg:absolute lg:inset-x-auto lg:bottom-10 lg:right-10 lg:mx-0 lg:mb-0 lg:w-[min(27rem,45%)]">

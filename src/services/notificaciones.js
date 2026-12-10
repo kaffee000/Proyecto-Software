@@ -4,6 +4,11 @@ import {
     enviarAvisoCupoFavorito,
     enviarRecordatorioAsistencia
 } from "./correos.js";
+import {
+    consultarEstadoWebpay,
+    evaluarRespuestaAutorizada,
+    reembolsarTransaccionWebpay
+} from "./webpay.js";
 
 const INTERVALO_NOTIFICACIONES_MS = 60_000;
 
@@ -110,6 +115,77 @@ async function procesarRecordatoriosAsistencia({ supabase, appUrl, logger, ahora
     }
 }
 
+export async function procesarPagosExpirados({
+    supabase,
+    logger = console,
+    consultarEstado = consultarEstadoWebpay,
+    reembolsar = reembolsarTransaccionWebpay
+}) {
+    const { data: expirados, error } = await supabase.rpc("listar_pagos_expirados", {
+        p_limite: 50
+    });
+    if (error) {
+        // Si la migración 011 aún no se aplica, evitamos ruido en cada tick.
+        if (error.code === "42883" || error.code === "PGRST202") return;
+        throw new Error("No se pudieron consultar los pagos expirados: " + (error.message || "falló la operación"));
+    }
+
+    for (const pago of expirados || []) {
+        try {
+            if (pago.token_ws) {
+                try {
+                    const estado = await consultarEstado(pago.token_ws);
+                    const evaluacion = evaluarRespuestaAutorizada(estado, {
+                        montoEsperado: pago.monto,
+                        buyOrderEsperado: pago.buy_order,
+                        sessionIdEsperado: pago.session_id || null
+                    });
+                    if (evaluacion.autorizado) {
+                        const { data: resultadoConfirmar, error: errorConfirmar } = await supabase.rpc("confirmar_pago_inscripcion", {
+                            p_token_ws: pago.token_ws,
+                            p_datos: evaluacion.datosBd
+                        });
+                        if (!errorConfirmar) {
+                            if (resultadoConfirmar?.status === "sin_cupos_tardio") {
+                                try {
+                                    const reembolso = await reembolsar(pago.token_ws, pago.monto);
+                                    if (reembolso?.reembolsado) {
+                                        await supabase.rpc("registrar_reembolso_pago", {
+                                            p_pago_id: resultadoConfirmar.pago_id || pago.id,
+                                            p_reembolso_tipo: reembolso.tipo || null,
+                                            p_reembolso_codigo: reembolso.codigo || null
+                                        });
+                                    } else {
+                                        logger.error("Pago tardío sin cupos requiere reembolso manual:", pago.buy_order);
+                                    }
+                                } catch (errorReembolso) {
+                                    logger.error("No se pudo reembolsar automáticamente pago tardío sin cupos:", errorReembolso.message || errorReembolso);
+                                }
+                            }
+                            continue;
+                        }
+                    } else if (evaluacion.aprobadoPorTransbank) {
+                        logger.error("Discrepancia de integridad detectada al conciliar pago expirado:", pago.buy_order);
+                    }
+                } catch {
+                    // Si Webpay no reconoce o venció el token, continuamos con la liberación.
+                }
+            }
+
+            const { error: errorLiberar } = await supabase.rpc("liberar_pago_fallido", {
+                p_identificador: pago.id || pago.token_ws,
+                p_estado: "expirado",
+                p_datos: null
+            });
+            if (errorLiberar) {
+                logger.error("No se pudo liberar un pago expirado:", errorLiberar.message || errorLiberar);
+            }
+        } catch (errorPago) {
+            logger.error("Error conciliando pago expirado:", errorPago.message || errorPago);
+        }
+    }
+}
+
 export async function procesarNotificaciones({
     supabase,
     appUrl,
@@ -123,16 +199,19 @@ export async function procesarNotificaciones({
 }
 
 export function iniciarTrabajadorNotificaciones({ supabase, appUrl, logger = console }) {
-    if (!supabase || !appUrl || !correoConfigurado()) return null;
+    if (!supabase) return null;
 
     let procesando = false;
     const ejecutar = async () => {
         if (procesando) return;
         procesando = true;
         try {
-            await procesarNotificaciones({ supabase, appUrl, logger });
+            await procesarPagosExpirados({ supabase, logger });
+            if (appUrl && correoConfigurado()) {
+                await procesarNotificaciones({ supabase, appUrl, logger });
+            }
         } catch (error) {
-            logger.error("No se pudo procesar la cola de correos vecinales:", error.message || error);
+            logger.error("No se pudo procesar la cola en segundo plano:", error.message || error);
         } finally {
             procesando = false;
         }

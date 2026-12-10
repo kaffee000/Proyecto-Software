@@ -69,7 +69,7 @@ async function enviarCorreo({ destinatario, asunto, texto, html }) {
     return { enviado: false, sinConfigurar: true };
 }
 
-export async function enviarConfirmacionInscripcion({ email, primerNombre, actividad }) {
+export async function enviarConfirmacionInscripcion({ email, primerNombre, actividad, pago = null }) {
     const destinatario = typeof email === "string" ? email.trim().toLowerCase() : "";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destinatario)) {
         throw new Error("No hay un correo vecinal válido para la confirmación.");
@@ -85,13 +85,40 @@ export async function enviarConfirmacionInscripcion({ email, primerNombre, activ
         ? actividad.lugar.trim()
         : "Recinto por confirmar";
     const fecha = fechaActividad(actividad?.fecha);
-    const asunto = "Inscripción confirmada · Muni Sport";
+    const asunto = pago
+        ? "Comprobante de pago e inscripción confirmada · Muni Sport"
+        : "Inscripción confirmada · Muni Sport";
+    const montoTexto = pago && Number.isFinite(Number(pago.monto))
+        ? new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 }).format(Number(pago.monto))
+        : null;
+    const lineasPagoTexto = pago
+        ? [
+            "",
+            "Comprobante de pago Webpay Plus:",
+            pago.buyOrder ? "Orden de compra: " + pago.buyOrder : null,
+            montoTexto ? "Monto pagado: " + montoTexto : null,
+            pago.authorizationCode ? "Código de autorización: " + pago.authorizationCode : null,
+            pago.cardLast4 ? "Tarjeta terminada en: **** " + pago.cardLast4 : null
+        ].filter(Boolean)
+        : [];
+    const bloquePagoHtml = pago
+        ? [
+            '<div style="margin:18px 0;padding:16px;border:1px solid #d1fae5;background:#ecfdf5;border-radius:12px;">',
+            '<p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#065f46;">Comprobante Webpay Plus</p>',
+            pago.buyOrder ? '<p style="margin:0 0 4px;font-size:13px;color:#064e3b;"><strong>Orden de compra:</strong> ' + escaparHtml(pago.buyOrder) + '</p>' : '',
+            montoTexto ? '<p style="margin:0 0 4px;font-size:13px;color:#064e3b;"><strong>Monto pagado:</strong> ' + escaparHtml(montoTexto) + '</p>' : '',
+            pago.authorizationCode ? '<p style="margin:0 0 4px;font-size:13px;color:#064e3b;"><strong>Código de autorización:</strong> ' + escaparHtml(pago.authorizationCode) + '</p>' : '',
+            pago.cardLast4 ? '<p style="margin:0;font-size:13px;color:#064e3b;"><strong>Tarjeta:</strong> **** ' + escaparHtml(pago.cardLast4) + '</p>' : '',
+            '</div>'
+        ].join("")
+        : "";
     const texto = [
         "Hola " + nombre + ",",
         "",
         "Tu cupo quedó reservado para " + nombreActividad + ".",
         "Fecha y hora: " + fecha,
         "Lugar: " + lugar,
+        ...lineasPagoTexto,
         "",
         "Te esperamos. Muni Sport · Municipalidad de Talca"
     ].join("\n");
@@ -105,6 +132,7 @@ export async function enviarConfirmacionInscripcion({ email, primerNombre, activ
         '<p style="margin:0 0 6px;color:#555;">' + escaparHtml(fecha) + '</p>',
         '<p style="margin:0;color:#555;">' + escaparHtml(lugar) + '</p>',
         '</div>',
+        bloquePagoHtml,
         '<p style="color:#686868;font-size:13px;line-height:1.5;">Te esperamos. Municipalidad de Talca</p>',
         '</div>'
     ].join("");

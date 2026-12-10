@@ -51,6 +51,7 @@
                                 <th scope="col" class="py-4 pr-5">Actividad</th>
                                 <th scope="col" class="px-4 py-4">Fecha</th>
                                 <th scope="col" class="px-4 py-4">Recinto</th>
+                                <th scope="col" class="px-4 py-4">Cuota</th>
                                 <th scope="col" class="px-4 py-4">Cupos libres</th>
                                 <th scope="col" class="px-4 py-4">Estado</th>
                                 <th scope="col" class="py-4 pl-4 text-right">Acciones</th>
@@ -74,6 +75,13 @@
                                     </td>
                                     <td class="px-4 py-5 text-sm tabular-nums text-muni-muted"><%= fechaLegible %></td>
                                     <td class="max-w-[14rem] px-4 py-5 text-sm leading-5 text-muni-muted"><%= actividad.lugar %></td>
+                                    <td class="px-4 py-5 text-sm tabular-nums">
+                                        <% if (actividad.requiere_pago && Number(actividad.monto_cuota) > 0) { %>
+                                            <span class="inline-flex whitespace-nowrap rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-900"><%= formatearMontoCLP(actividad.monto_cuota) %></span>
+                                        <% } else { %>
+                                            <span class="text-xs text-muni-muted">Gratuita</span>
+                                        <% } %>
+                                    </td>
                                     <td class="px-4 py-5 text-sm tabular-nums text-muni-muted"><%= Math.max(0, actividad.cupos_totales - actividad.cupos_ocupados) %> / <%= actividad.cupos_totales %></td>
                                     <td class="px-4 py-5">
                                         <span class="inline-flex whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold <%= clasesEstado[actividad.estado] || 'bg-stone-100 text-stone-700' %>"><%= etiquetasEstado[actividad.estado] || "Sin estado" %></span>
@@ -121,6 +129,10 @@
                                 <div>
                                     <dt class="text-[10px] font-semibold uppercase tracking-[0.1em] text-muni-muted">Cupos libres / total</dt>
                                     <dd class="mt-1 tabular-nums text-muni-ink"><%= Math.max(0, actividad.cupos_totales - actividad.cupos_ocupados) %> / <%= actividad.cupos_totales %></dd>
+                                </div>
+                                <div>
+                                    <dt class="text-[10px] font-semibold uppercase tracking-[0.1em] text-muni-muted">Valor</dt>
+                                    <dd class="mt-1 tabular-nums text-muni-ink"><%= actividad.requiere_pago && Number(actividad.monto_cuota) > 0 ? formatearMontoCLP(actividad.monto_cuota) : "Gratuita" %></dd>
                                 </div>
                             </dl>
                             <div class="mt-4 flex items-center gap-5 text-xs font-semibold">
