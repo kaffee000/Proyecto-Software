@@ -1,11 +1,14 @@
 import { randomBytes } from "crypto";
-import {
+// transbank-sdk es un módulo CommonJS: se importa por defecto y luego se desestructura.
+import transbank from "transbank-sdk";
+
+const {
     Environment,
     IntegrationApiKeys,
     IntegrationCommerceCodes,
     Options,
     WebpayPlus
-} from "transbank-sdk";
+} = transbank;
 
 export const MINUTOS_RESERVA_PAGO = 10;
 export const HORAS_LIMITE_REEMBOLSO = 48;
