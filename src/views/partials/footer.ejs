@@ -1,11 +1,12 @@
 <footer class="mt-auto border-t border-black/10 bg-white px-4 py-12 md:px-7">
     <div class="mx-auto grid max-w-[1440px] gap-10 sm:grid-cols-2 lg:grid-cols-12">
         <div class="lg:col-span-5">
-            <a href="/" class="inline-flex items-center gap-3" aria-label="Muni Sport, inicio">
+            <a href="/" class="inline-flex items-center gap-3">
                 <img src="/images/logo-muni.webp" alt="" class="h-10 w-10 object-contain" width="40" height="40">
                 <span>
                     <span class="block text-lg font-semibold tracking-[-0.04em] text-muni-ink">Muni Sport</span>
-                    <span class="block text-[10px] font-medium uppercase tracking-[0.12em] text-muni-muted">Talca se mueve en comunidad</span>
+                    <span class="block text-sm font-medium uppercase tracking-[0.12em] text-muni-muted">Talca se mueve en comunidad</span>
+                    <span class="sr-only">Inicio</span>
                 </span>
             </a>
             <p class="mt-5 max-w-md text-sm leading-6 text-muni-muted">
@@ -14,7 +15,7 @@
         </div>
 
         <div class="lg:col-span-2">
-            <h2 class="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-muni-ink">Explorar</h2>
+            <h2 class="mb-4 text-sm font-semibold uppercase tracking-[0.12em] text-muni-ink">Explorar</h2>
             <ul class="space-y-3 text-sm text-muni-muted">
                 <li><a href="/event" class="hover:text-muni-red-dark">Cartelera</a></li>
                 <li><a href="/sport" class="hover:text-muni-red-dark">Disciplinas</a></li>
@@ -23,7 +24,7 @@
         </div>
 
         <div class="lg:col-span-2">
-            <h2 class="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-muni-ink">Participar</h2>
+            <h2 class="mb-4 text-sm font-semibold uppercase tracking-[0.12em] text-muni-ink">Participar</h2>
             <ul class="space-y-3 text-sm text-muni-muted">
                 <li><a href="/contact" class="hover:text-muni-red-dark">Contacto municipal</a></li>
                 <li><a href="/login" class="hover:text-muni-red-dark">Acceso vecinal</a></li>
@@ -32,7 +33,7 @@
         </div>
 
         <div class="lg:col-span-3">
-            <h2 class="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-muni-ink">Municipalidad de Talca</h2>
+            <h2 class="mb-4 text-sm font-semibold uppercase tracking-[0.12em] text-muni-ink">Municipalidad de Talca</h2>
             <address class="space-y-2 text-sm not-italic leading-6 text-muni-muted">
                 <p>1 Oriente 1199, Talca, Región del Maule</p>
                 <p>Lunes a viernes · 08:30 a 17:30 hrs</p>
@@ -40,7 +41,7 @@
             </address>
         </div>
 
-        <div class="flex flex-col gap-3 border-t border-black/10 pt-5 text-xs text-muni-muted sm:col-span-2 sm:flex-row sm:items-center sm:justify-between lg:col-span-12">
+        <div class="flex flex-col gap-3 border-t border-black/10 pt-5 text-sm text-muni-muted sm:col-span-2 sm:flex-row sm:items-center sm:justify-between lg:col-span-12">
             <p>&copy; <%= new Date().getFullYear() %> Muni Sport Talca. Información municipal de actividades.</p>
             <a href="/admin/actividades" class="hover:text-muni-red-dark">Acceso para organizadores</a>
         </div>

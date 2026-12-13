@@ -78,8 +78,7 @@
     }
 
     .btn-catalogo-accion {
-        width: 108px !important;
-        min-width: 108px !important;
+        min-width: 7rem;
         text-align: center;
     }
 
@@ -98,13 +97,13 @@
 
     .form-control {
         width: 100%;
-        border: 1px solid rgb(25 25 25 / 18%);
+        border: 1px solid #888;
         border-radius: 0.75rem;
         background: #fff;
         padding: 0.85rem 1rem;
         color: var(--color-muni-ink);
         font: inherit;
-        font-size: 0.9375rem;
+        font-size: 1rem;
         transition: border-color 160ms ease, box-shadow 160ms ease;
     }
 
@@ -114,7 +113,7 @@
     }
 
     .form-control:hover {
-        border-color: rgb(25 25 25 / 38%);
+        border-color: var(--color-muni-muted);
     }
 
     .form-control:focus {
@@ -126,7 +125,7 @@
     .form-hint {
         margin-top: 0.4rem;
         color: var(--color-muni-muted);
-        font-size: 0.75rem;
+        font-size: 0.875rem;
         line-height: 1.5;
     }
 

@@ -4,6 +4,8 @@
     catalogoSection.dataset.filtersBound = "true";
 
     async function actualizarCatalogo(url) {
+        const filtroEnFoco = document.activeElement?.matches("a[data-catalog-filter]")
+            && catalogoSection.contains(document.activeElement);
         const response = await fetch(url, {
             headers: { "X-Requested-With": "XMLHttpRequest" }
         });
@@ -18,6 +20,14 @@
             catalogoSection.dataset.mode = catalogoActualizado.dataset.mode;
         }
         catalogoSection.innerHTML = catalogoActualizado.innerHTML;
+        const filtroActivo = catalogoSection.querySelector('a[data-catalog-filter][aria-current="page"]');
+        if (filtroEnFoco) filtroActivo?.focus({ preventScroll: true });
+        const total = catalogoSection.querySelectorAll("article[data-categoria]").length;
+        const categoria = filtroActivo?.textContent.trim() || "Cartelera";
+        const status = document.getElementById("catalogo-status");
+        if (status) {
+            status.textContent = `${categoria}: ${total} ${total === 1 ? "actividad" : "actividades"}`;
+        }
         window.MuniSportMaps?.renderActivityMap();
     }
 

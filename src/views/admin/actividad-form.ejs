@@ -8,7 +8,7 @@
     <%- include('../partials/navigation') %>
     <main id="contenido-principal" class="flex-1 px-4 py-10 md:px-7 md:py-16">
         <div class="mx-auto max-w-[1000px]">
-            <nav class="mb-6 flex items-center gap-2 text-xs font-medium text-muni-muted" aria-label="Ruta de navegación">
+            <nav class="mb-6 flex items-center gap-2 text-sm font-medium text-muni-muted" aria-label="Ruta de navegación">
                 <a href="/admin/actividades" class="hover:text-muni-red-dark">Gestión de actividades</a><span aria-hidden="true">/</span>
                 <span aria-current="page" class="text-muni-ink"><%= editing ? "Editar actividad" : "Nueva actividad" %></span>
             </nav>
@@ -38,8 +38,8 @@
 
                     <div class="md:col-span-2">
                         <label for="descripcion" class="form-label">Descripción</label>
-                        <textarea id="descripcion" name="descripcion" class="form-control min-h-32 resize-y" maxlength="2000" placeholder="Cuenta qué harán las personas y a quién está dirigida la actividad." required><%= activity.descripcion || '' %></textarea>
-                        <p class="form-hint">Máximo 2.000 caracteres.</p>
+                        <textarea id="descripcion" aria-describedby="descripcion-ayuda" name="descripcion" class="form-control min-h-32 resize-y" maxlength="2000" placeholder="Cuenta qué harán las personas y a quién está dirigida la actividad." required><%= activity.descripcion || '' %></textarea>
+                        <p id="descripcion-ayuda" class="form-hint">Máximo 2.000 caracteres.</p>
                     </div>
 
                     <div>
@@ -54,21 +54,21 @@
 
                     <div>
                         <label for="estado" class="form-label">Estado de publicación</label>
-                        <select id="estado" name="estado" class="form-control" required>
+                        <select id="estado" aria-describedby="estado-ayuda" name="estado" class="form-control" required>
                             <option value="activo" <%= (activity.estado || "activo") === "activo" ? "selected" : "" %>>Activa</option>
                             <option value="pausado" <%= activity.estado === "pausado" ? "selected" : "" %>>Pausada</option>
                             <option value="finalizado" <%= activity.estado === "finalizado" ? "selected" : "" %>>Finalizada</option>
                             <option value="cancelado" <%= activity.estado === "cancelado" ? "selected" : "" %>>Cancelada</option>
                         </select>
-                        <p class="form-hint">El estado también se muestra en la cartelera para distinguir cada etapa.</p>
+                        <p id="estado-ayuda" class="form-hint">El estado también se muestra en la cartelera para distinguir cada etapa.</p>
                     </div>
                 </section>
 
                 <section class="grid gap-x-8 gap-y-6 border-b border-black/10 pb-8 md:grid-cols-2" aria-label="Fecha y lugar">
                     <div>
                         <label for="fechaLocal" class="form-label">Fecha y hora</label>
-                        <input id="fechaLocal" name="fechaLocal" class="form-control" type="datetime-local" value="<%= activity.fechaLocal || '' %>" required>
-                        <p class="form-hint">La hora se guardará según la zona horaria de Talca.</p>
+                        <input id="fechaLocal" aria-describedby="fechaLocal-ayuda" name="fechaLocal" class="form-control" type="datetime-local" value="<%= activity.fechaLocal || '' %>" required>
+                        <p id="fechaLocal-ayuda" class="form-hint">La hora se guardará según la zona horaria de Talca.</p>
                     </div>
 
                     <div>
@@ -80,7 +80,7 @@
                         <h2 class="text-lg font-semibold tracking-[-0.025em] text-muni-ink">Marca el recinto en el mapa</h2>
                         <p id="activity-location-map-status" class="mt-1 text-sm leading-6 text-muni-muted" role="status">Haz clic en el mapa o arrastra el marcador para fijar la ubicación.</p>
                         <div id="activity-location-map" class="mt-4 h-[22rem] overflow-hidden rounded-2xl border border-black/10 bg-muni-soft" role="application" aria-label="Mapa para elegir la ubicación de la actividad"></div>
-                        <p class="mt-2 text-xs leading-5 text-muni-muted">Mapa de referencia de Talca. Puedes mover el punto y ajustar sus coordenadas; los mapas usan OpenStreetMap.</p>
+                        <p class="mt-2 text-sm leading-5 text-muni-muted">Mapa de referencia de Talca. Puedes mover el punto y ajustar sus coordenadas; los mapas usan OpenStreetMap.</p>
                     </div>
 
                     <div>
@@ -95,15 +95,15 @@
 
                     <div>
                         <label for="cuposTotales" class="form-label">Capacidad total</label>
-                        <input id="cuposTotales" name="cuposTotales" class="form-control" type="number" min="0" max="1000000" step="1" value="<%= activity.cupos_totales ?? '' %>" required>
-                        <p class="form-hint">La cartelera calcula los cupos disponibles descontando las inscripciones confirmadas. No se puede reducir la capacidad por debajo de las reservas existentes.</p>
+                        <input id="cuposTotales" aria-describedby="cuposTotales-ayuda" name="cuposTotales" class="form-control" type="number" min="0" max="1000000" step="1" value="<%= activity.cupos_totales ?? '' %>" required>
+                        <p id="cuposTotales-ayuda" class="form-hint">La cartelera calcula los cupos disponibles descontando las inscripciones confirmadas. No se puede reducir la capacidad por debajo de las reservas existentes.</p>
                     </div>
 
                     <fieldset class="md:col-span-2 rounded-2xl border border-black/10 bg-muni-soft/40 p-5">
                         <legend class="px-1 text-sm font-semibold text-muni-ink">Cuota de inscripción (Webpay Plus)</legend>
-                        <p class="mt-1 text-xs leading-5 text-muni-muted">Activa esta opción solo si la actividad tiene una cuota pagable en línea. Si modificas el monto después de tener inscritos, se respeta el precio pagado por quienes ya se inscribieron y el nuevo valor aplica solo a futuras inscripciones.</p>
+                        <p id="pago-ayuda" class="mt-1 text-sm leading-5 text-muni-muted">Activa esta opción solo si la actividad tiene una cuota pagable en línea. Si modificas el monto después de tener inscritos, se respeta el precio pagado por quienes ya se inscribieron y el nuevo valor aplica solo a futuras inscripciones.</p>
                         <div class="mt-4 flex items-center gap-3">
-                            <input id="requierePago" name="requierePago" type="checkbox" value="true" class="h-5 w-5 rounded border-black/30 accent-muni-red-dark" <%= activity.requiere_pago ? "checked" : "" %>>
+                            <input id="requierePago" aria-describedby="pago-ayuda" name="requierePago" type="checkbox" value="true" class="h-5 w-5 rounded border-black/30 accent-muni-red-dark" <%= activity.requiere_pago ? "checked" : "" %>>
                             <label for="requierePago" class="text-sm font-medium text-muni-ink">Esta actividad requiere pago mediante Webpay Plus</label>
                         </div>
                         <div id="bloqueMontoCuota" class="mt-4 max-w-sm <%= activity.requiere_pago ? '' : 'hidden' %>">
@@ -116,17 +116,17 @@
                     <div>
 
                         <label for="imagenArchivo" class="form-label">Subir imagen de la actividad</label>
-                        <input id="imagenArchivo" name="imagenArchivo" class="form-control cursor-pointer file:mr-4 file:rounded-full file:border-0 file:bg-muni-red-dark file:px-4 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-red-800" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
-                        <p class="form-hint mb-3">Sube una imagen desde tu dispositivo (JPG, PNG, WebP, etc.). Se convertirá automáticamente a formato <strong>.webp</strong>.</p>
+                        <input id="imagenArchivo" aria-describedby="imagenArchivo-ayuda" name="imagenArchivo" class="form-control cursor-pointer file:mr-4 file:rounded-full file:border-0 file:bg-muni-red-dark file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-white hover:file:bg-red-800" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
+                        <p id="imagenArchivo-ayuda" class="form-hint mb-3">Sube una imagen desde tu dispositivo (JPG, PNG, WebP, etc.). Se convertirá automáticamente a formato <strong>.webp</strong>.</p>
                         <% if (activity.imagen) { %>
                             <div class="mb-3 flex items-center gap-3 rounded-xl border border-black/10 bg-muni-soft/60 p-2.5">
                                 <img id="imagen-preview" src="<%= activity.imagen %>" alt="Vista previa de la actividad" class="h-14 w-20 rounded-lg object-cover">
-                                <span class="truncate text-xs text-muni-muted">Actual: <%= activity.imagen %></span>
+                                <span class="truncate text-sm text-muni-muted">Actual: <%= activity.imagen %></span>
                             </div>
                         <% } %>
-                        <label for="imagen" class="form-label text-xs text-muni-muted">Ruta o URL de imagen (opcional si subes archivo)</label>
-                        <input id="imagen" name="imagen" class="form-control" type="text" inputmode="url" value="<%= activity.imagen || '' %>" placeholder="https://... o /images/actividad.webp" autocomplete="url">
-                        <p class="form-hint">Opcional. Acepta una URL HTTPS; las imágenes del proyecto pueden usar una ruta /images/.</p>
+                        <label for="imagen" class="form-label text-sm text-muni-muted">Ruta o URL de imagen (opcional si subes archivo)</label>
+                        <input id="imagen" aria-describedby="imagen-ayuda" name="imagen" class="form-control" type="text" inputmode="url" value="<%= activity.imagen || '' %>" placeholder="https://... o /images/actividad.webp" autocomplete="url">
+                        <p id="imagen-ayuda" class="form-hint">Opcional. Acepta una URL HTTPS; las imágenes del proyecto pueden usar una ruta /images/.</p>
                     </div>
                 </section>
 
