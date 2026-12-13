@@ -1,0 +1,70 @@
+# Integración continua de Muni Sport.
+# Se ejecuta en cada push a main, en cada pull request hacia main
+# y también se puede lanzar a mano desde la pestaña "Actions" de GitHub.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Si llega un push nuevo a la misma rama, cancela la ejecución anterior.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Pruebas (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # process.loadEnvFile necesita Node 20.6 o superior.
+        node: [22, 24]
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Comprobar que no se subieron secretos
+        run: |
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "::error::El archivo .env está versionado. Quítalo del repositorio y rota las claves."
+            exit 1
+          fi
+          echo "OK: .env no está en el repositorio."
+
+      - name: Instalar dependencias (npm ci)
+        run: npm ci
+
+      - name: Ejecutar pruebas automatizadas (npm test)
+        run: npm test
+
+      - name: Compilar CSS de producción (Tailwind)
+        run: npm run build:css
+
+  auditoria:
+    name: Auditoría de dependencias
+    runs-on: ubuntu-latest
+    # Informativo mientras DEF-02 siga abierto: muestra las vulnerabilidades
+    # pero no bloquea el CI. Cuando se corrija, quitar continue-on-error.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: npm audit (solo dependencias de producción)
+        run: npm audit --omit=dev --audit-level=high
