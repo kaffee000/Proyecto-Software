@@ -83,7 +83,7 @@ Instalación y configuración: [docs/deploy.md](docs/deploy.md). Uso: [docs/MANU
 | LIM-04 | Las migraciones de base de datos no tienen reversión automática | Volver a una versión anterior no deshace cambios del esquema | Respaldar Supabase antes de migrar ([docs/recovery.md](docs/recovery.md)) |
 | LIM-05 | El formulario de Contacto es de demostración: no envía ni guarda datos | Las consultas no llegan | Usar el teléfono o el correo publicados |
 | LIM-06 | El recordatorio y los avisos dependen de que la app esté encendida y de que el SMTP esté configurado | Con la app apagada no se envían correos | Mantener el proceso activo |
-| LIM-07 | Faltan los resultados guardados de las pruebas JMeter. Solo están los planes `.jmx` | Falta evidencia de rendimiento y concurrencia | Ejecutar y guardar los resultados en la semana 17 |
+| LIM-07 | Las pruebas JMeter de inscripciones y cancelaciones se retiraron el 13-12-2026. Quedan las de estrés y registros (`evidence/pruebasJmeter/`), con resultados guardados solo para registros | La concurrencia del último cupo (AC-05.4) se respalda en la función SQL, sin prueba de carga | Ejecutar la prueba de estrés y guardar sus resultados en la semana 17 |
 | LIM-08 | No hay despliegue público con dominio | Solo funciona localmente | Fuera de alcance (FUT-01) |
 
 ---
@@ -92,7 +92,7 @@ Instalación y configuración: [docs/deploy.md](docs/deploy.md). Uso: [docs/MANU
 
 - [ ] Cerrar DEF-02: actualizar las dependencias y repetir `npm test` y `npm audit`.
 - [ ] Validación por un tercero en un equipo limpio (DEP-01, TRF-01 a TRF-05).
-- [ ] Ejecutar y registrar los criterios de aceptación de punta a punta (AC-05, AC-PAG-01) y JMeter (RNF-CON-01, RNF-REN-01).
+- [ ] Ejecutar y registrar los criterios de aceptación de punta a punta (AC-05, AC-PAG-01) y la prueba JMeter de estrés (RNF-REN-01).
 - [ ] Acta de aceptación firmada.
 - [ ] Crear el tag `v1.0.0` sobre el commit validado y publicar el release con estas notas.
 

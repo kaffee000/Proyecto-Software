@@ -16,9 +16,9 @@ Estados: **Hecho** (implementado, con prueba o evidencia) · **Hecho, falta evid
 | PBI-02 | Filtrado y búsqueda dinámica | AC-02.1 a AC-02.3: filtros sin recargar la página y búsqueda por nombre o lugar | Revisión manual (TC-02) | Hecho, falta evidencia |
 | PBI-03 | Autenticación y cuentas vecinales con código de 4 dígitos | AC-03.1 registro e inicio de sesión; validación de RUT, teléfono y correo | `vecino.test.js`, `auth-and-hardening.test.js`, TC-07 | Hecho |
 | PBI-04 | Gestión de favoritos | AC-04.1 el corazón guarda o quita; AC-04.2 la vista `/favoritos` | Revisión manual | Hecho, falta evidencia |
-| PBI-05 | Inscripción atómica con reserva de cupos | AC-05.1 a AC-05.4: cupo, sin duplicados, último cupo disputado | Funciones SQL, `webpay-security.test.js`, TC-05/TC-06, JMeter | Hecho, falta evidencia (E2E y JMeter) |
+| PBI-05 | Inscripción atómica con reserva de cupos | AC-05.1 a AC-05.4: cupo, sin duplicados, último cupo disputado | Función SQL con bloqueo de fila y clave primaria (actividad, usuario), `webpay-security.test.js`, prueba manual TC-05/TC-06 | Hecho, falta evidencia E2E. La prueba JMeter de inscripciones se retiró el 13-12-2026: AC-05.4 no tiene prueba de carga |
 | PBI-06 | Panel de organizadores (CRUD) | AC-06.1 a AC-06.4: solo organizadores; crear, editar y eliminar; validaciones | `auth-and-hardening.test.js`, TC-08 | Hecho |
-| PBI-07 \* | «Mis inscripciones» y cancelación con liberación de cupo | AC-CAN: el cupo vuelve a estar disponible | `webpay-security.test.js`, JMeter cancelaciones | Hecho |
+| PBI-07 \* | «Mis inscripciones» y cancelación con liberación de cupo | AC-CAN: el cupo vuelve a estar disponible | `webpay-security.test.js` | Hecho |
 | PBI-08 \* | Recuperación de contraseña y correo de confirmación de inscripción | El enlace funciona; hay límite de solicitudes | `password-recovery.test.js`, `correos.test.js` | Hecho |
 | PBI-09 \* | Mapa de recintos (OpenStreetMap) y ubicación en el panel | El marcador se puede mover; las coordenadas se guardan | Revisión manual | Hecho, falta evidencia |
 | PBI-10 \* | Avisos de cupo a favoritos y recordatorio de asistencia de 24 h | AC-ASI-01: responder «no asistiré» libera el cupo y avisa | `asistencia.test.js`, `notificaciones.test.js` | Hecho |
@@ -37,10 +37,12 @@ Ordenadas por prioridad. Son las únicas tareas que se aceptan antes de crear el
 |---|---|---|---|---|---|
 | 1 | DEF-01 | Corregir el import de `transbank-sdk` (la app no iniciaba) | Bloqueante | Sergio Arellano | **Hecho** (rc2) |
 | 2 | REL-01 | CI en GitHub Actions + release candidata | Reproducibilidad y trazabilidad | Sergio Arellano / Felipe Oróstica | **Hecho** (rc2, CI en verde) |
+| 3 | SEC-05 | Actualizar dependencias vulnerables (`body-parser`, `multer`, `qs`) y hacer que la auditoría bloquee el CI | Cierra DEF-02 (alta) | Joaquín Silva | Pendiente |
 | 4 | DOC-01 | Manual de usuario, notas de versión, despliegue, runbook, recuperación, arquitectura, backlog y riesgos | Transferencia | Equipo | **Hecho en borrador** (13-12-2026). Falta que lo valide un tercero |
-| 5 | QA-01 | Ejecutar y registrar E2E (TC-01, TC-02, TC-05, TC-06, AC-PAG-01) y JMeter (RNF-CON-01, RNF-REN-01) | Evidencia de aceptación (GATE-02) | Felipe Oróstica / Martin Aguayo | Pendiente |
+| 5 | QA-01 | Ejecutar y registrar E2E (TC-01, TC-02, TC-05, TC-06, AC-PAG-01) y JMeter de estrés (RNF-REN-01) | Evidencia de aceptación (GATE-02) | Felipe Oróstica / Martin Aguayo | Pendiente |
 | 6 | TRF-01 | Instalación y recorrido por un tercero en un equipo limpio (DEP-01, TRF-01 a TRF-05) | GATE-05 y GATE-06 | Martin Aguayo | Pendiente (S17) |
-| 7 | REL-02 | Tag `v1.0.0`, release con `RELEASE_NOTES.md` y acta de aceptación | Cierre | Felipe Oróstica | Pendiente |
+| 7 | OPS-01 | Endpoint `GET /salud` con su prueba (DEF-04) | Operación y diagnóstico | Joaquín Silva | Pendiente. Opcional: si no alcanza, queda documentado en el runbook |
+| 8 | REL-02 | Tag `v1.0.0`, release con `RELEASE_NOTES.md` y acta de aceptación | Cierre | Felipe Oróstica | Pendiente |
 
 ---
 
