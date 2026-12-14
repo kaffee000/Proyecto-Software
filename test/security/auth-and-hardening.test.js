@@ -352,7 +352,7 @@ test("migración SQL 011 (endurecimiento de seguridad) e instrucciones de JMeter
     assert.match(sql, /grant execute on function public\.verificar_disponibilidad_vecino\(text, text\) to service_role/i);
     assert.match(sql, /create table if not exists public\.app_sessions/i);
 
-    const leerTxt = readFileSync(join(process.cwd(), "pruebasJmeter/leer.txt"), "utf8");
+    const leerTxt = readFileSync(join(process.cwd(), "evidence/pruebasJmeter/leer.txt"), "utf8");
     assert.doesNotMatch(leerTxt, /eliminar la librería de validaciones CSRF/i);
     assert.match(leerTxt, /NO desactives ni elimines la validación CSRF/i);
     assert.match(leerTxt, /Regular Expression Extractor/i);
