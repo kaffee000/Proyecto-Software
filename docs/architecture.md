@@ -71,7 +71,7 @@ flowchart LR
 | `src/public/` | JS del navegador (filtros sin recarga, mapas, formularios, recuperación de contraseña), CSS e imágenes |
 | `supabase/migrations/` | Esquema, RLS, funciones SQL y datos iniciales (001 a 011) |
 | `test/` | Pruebas de middleware, rutas, seguridad, servicios y vistas |
-| `pruebasJmeter/` | Planes de carga y concurrencia (`.jmx`) con usuarios de prueba |
+| `evidence/pruebasJmeter/` | Planes JMeter de estrés y de registros (`.jmx`), usuarios de prueba y resultados de registros (`.jtl`) |
 
 ---
 
