@@ -1,0 +1,51 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1797201892315,8,HTTP Request,403,Forbidden,Thread Group 1-1,text,false,,11999,381,1,1,http://localhost:3000/register,8,0,3
+1797201892419,5,HTTP Request,403,Forbidden,Thread Group 1-2,text,false,,11999,384,1,1,http://localhost:3000/register,5,0,1
+1797201892513,5,HTTP Request,403,Forbidden,Thread Group 1-3,text,false,,11999,381,1,1,http://localhost:3000/register,5,0,1
+1797201892622,4,HTTP Request,403,Forbidden,Thread Group 1-4,text,false,,11999,384,1,1,http://localhost:3000/register,4,0,1
+1797201892707,4,HTTP Request,403,Forbidden,Thread Group 1-5,text,false,,11999,381,1,1,http://localhost:3000/register,4,0,0
+1797201892807,4,HTTP Request,403,Forbidden,Thread Group 1-6,text,false,,11999,384,1,1,http://localhost:3000/register,4,0,1
+1797201892907,4,HTTP Request,429,Too Many Requests,Thread Group 1-7,text,false,,12030,381,1,1,http://localhost:3000/register,4,0,1
+1797201893006,4,HTTP Request,429,Too Many Requests,Thread Group 1-8,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,1
+1797201893107,4,HTTP Request,429,Too Many Requests,Thread Group 1-9,text,false,,12030,381,1,1,http://localhost:3000/register,4,0,1
+1797201893208,4,HTTP Request,429,Too Many Requests,Thread Group 1-10,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,1
+1797202041206,5,HTTP Request,429,Too Many Requests,Thread Group 1-1,text,false,,12030,381,1,1,http://localhost:3000/register,5,0,2
+1797202041317,4,HTTP Request,429,Too Many Requests,Thread Group 1-2,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,0
+1797202041409,4,HTTP Request,429,Too Many Requests,Thread Group 1-3,text,false,,12030,381,1,1,http://localhost:3000/register,4,0,1
+1797202041517,4,HTTP Request,429,Too Many Requests,Thread Group 1-4,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,1
+1797202041609,4,HTTP Request,429,Too Many Requests,Thread Group 1-5,text,false,,12030,381,1,1,http://localhost:3000/register,4,0,1
+1797202041718,5,HTTP Request,429,Too Many Requests,Thread Group 1-6,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,1
+1797202041812,3,HTTP Request,429,Too Many Requests,Thread Group 1-7,text,false,,12030,381,1,1,http://localhost:3000/register,3,0,0
+1797202041920,4,HTTP Request,429,Too Many Requests,Thread Group 1-8,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,1
+1797202042013,4,HTTP Request,429,Too Many Requests,Thread Group 1-9,text,false,,12030,381,1,1,http://localhost:3000/register,4,0,1
+1797202042106,3,HTTP Request,429,Too Many Requests,Thread Group 1-10,text,false,,12030,384,1,1,http://localhost:3000/register,3,0,1
+1797202157995,4,HTTP Request,429,Too Many Requests,Thread Group 1-1,text,false,,12030,381,1,1,http://localhost:3000/register,4,0,1
+1797202158094,4,HTTP Request,429,Too Many Requests,Thread Group 1-2,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,0
+1797202158193,3,HTTP Request,429,Too Many Requests,Thread Group 1-3,text,false,,12030,381,1,1,http://localhost:3000/register,3,0,1
+1797202158293,4,HTTP Request,429,Too Many Requests,Thread Group 1-4,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,0
+1797202158394,3,HTTP Request,429,Too Many Requests,Thread Group 1-5,text,false,,12030,381,1,1,http://localhost:3000/register,3,0,0
+1797202158493,4,HTTP Request,429,Too Many Requests,Thread Group 1-6,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,1
+1797202158594,3,HTTP Request,429,Too Many Requests,Thread Group 1-7,text,false,,12030,381,1,1,http://localhost:3000/register,3,0,0
+1797202158694,4,HTTP Request,429,Too Many Requests,Thread Group 1-8,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,0
+1797202158794,4,HTTP Request,429,Too Many Requests,Thread Group 1-9,text,false,,12030,381,1,1,http://localhost:3000/register,4,0,1
+1797202158895,3,HTTP Request,429,Too Many Requests,Thread Group 1-10,text,false,,12030,384,1,1,http://localhost:3000/register,3,0,1
+1797202356289,5,HTTP Request,429,Too Many Requests,Thread Group 1-1,text,false,,12030,381,1,1,http://localhost:3000/register,5,0,1
+1797202357790,4,HTTP Request,429,Too Many Requests,Thread Group 1-2,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,1
+1797202359290,4,HTTP Request,429,Too Many Requests,Thread Group 1-3,text,false,,12030,381,1,1,http://localhost:3000/register,4,0,1
+1797202360789,4,HTTP Request,429,Too Many Requests,Thread Group 1-4,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,1
+1797202362289,3,HTTP Request,429,Too Many Requests,Thread Group 1-5,text,false,,12030,381,1,1,http://localhost:3000/register,3,0,0
+1797202363790,5,HTTP Request,429,Too Many Requests,Thread Group 1-6,text,false,,12030,384,1,1,http://localhost:3000/register,5,0,1
+1797202365290,4,HTTP Request,429,Too Many Requests,Thread Group 1-7,text,false,,12030,381,1,1,http://localhost:3000/register,4,0,1
+1797202366796,3,HTTP Request,429,Too Many Requests,Thread Group 1-8,text,false,,12030,384,1,1,http://localhost:3000/register,3,0,1
+1797202368290,4,HTTP Request,429,Too Many Requests,Thread Group 1-9,text,false,,12030,381,1,1,http://localhost:3000/register,4,0,1
+1797202369789,4,HTTP Request,429,Too Many Requests,Thread Group 1-10,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,1
+1797202405806,4,HTTP Request,429,Too Many Requests,Thread Group 1-1,text,false,,12030,381,1,1,http://localhost:3000/register,4,0,1
+1797202408815,4,HTTP Request,429,Too Many Requests,Thread Group 1-2,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,1
+1797202411805,3,HTTP Request,429,Too Many Requests,Thread Group 1-3,text,false,,12030,381,1,1,http://localhost:3000/register,3,0,0
+1797202414804,4,HTTP Request,429,Too Many Requests,Thread Group 1-4,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,1
+1797202417812,4,HTTP Request,429,Too Many Requests,Thread Group 1-5,text,false,,12030,381,1,1,http://localhost:3000/register,4,0,1
+1797202420804,3,HTTP Request,429,Too Many Requests,Thread Group 1-6,text,false,,12030,384,1,1,http://localhost:3000/register,3,0,1
+1797202423804,4,HTTP Request,429,Too Many Requests,Thread Group 1-7,text,false,,12030,381,1,1,http://localhost:3000/register,4,0,0
+1797202426804,4,HTTP Request,429,Too Many Requests,Thread Group 1-8,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,1
+1797202429803,4,HTTP Request,429,Too Many Requests,Thread Group 1-9,text,false,,12030,381,1,1,http://localhost:3000/register,4,0,1
+1797202432815,4,HTTP Request,429,Too Many Requests,Thread Group 1-10,text,false,,12030,384,1,1,http://localhost:3000/register,4,0,1
